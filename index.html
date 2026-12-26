@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>மொபைல் ஸ்மார்ட் கால்குலேட்டர்</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #1e293b; display: flex; flex-direction: column; min-height: 100vh; font-size: 16px; }
+        header { background: #0f172a; color: white; padding: 16px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        header h1 { font-size: 1.25rem; }
+        nav { background: #e2e8f0; display: flex; justify-content: space-around; padding: 8px; position: sticky; top: 0; z-index: 10; }
+        nav button { background: none; border: none; padding: 12px 16px; cursor: pointer; font-weight: 600; color: #475569; font-size: 0.95rem; width: 33%; text-Align: center; border-radius: 8px; }
+        nav button.active { background: #2563eb; color: white; box-shadow: 0 2px 4px rgba(37,99,235,0.2); }
+        main { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 16px; max-width: 600px; margin: 0 auto; width: 100%; }
+        .calc-card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); display: none; }
+        .calc-card.active { display: block; }
+        h2 { font-size: 1.15rem; margin-bottom: 16px; color: #0f172a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+        .form-group { margin-bottom: 16px; }
+        label { display: block; margin-bottom: 6px; font-weight: 500; font-size: 0.95rem; color: #334155; }
+        input { width: 100%; padding: 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; outline: none; background: #fff; margin-bottom: 4px; }
+        input:focus { border-color: #2563eb; ring: 2px solid #93c5fd; }
+        button.calc-btn { background: #059669; color: white; border: none; padding: 14px 24px; border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: 600; width: 100%; margin-top: 8px; }
+        button.calc-btn:active { transform: scale(0.98); }
+        .result { margin-top: 20px; padding: 16px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; font-weight: 600; color: #166534; font-size: 1.05rem; }
+        .ad-banner { background: #e2e8f0; padding: 12px; border-radius: 8px; text-align: center; color: #64748b; font-size: 0.85rem; margin-top: auto; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>ஸ்மார்ட் கால்குலேட்டர்</h1>
+</header>
+
+<nav>
+    <button class="active" onclick="showCalc('gst', this)">GST</button>
+    <button onclick="showCalc('emi', this)">EMI</button>
+    <button onclick="showCalc('age', this)">வயது</button>
+</nav>
+
+<main>
+    <div id="gst" class="calc-card active">
+        <h2>GST கால்குலேட்டர்</h2>
+        <div class="form-group">
+            <label>அசல் தொகை (₹)</label>
+            <input type="number" id="gst-amount" placeholder="எ.கா. 1000" inputmode="decimal">
+        </div>
+        <div class="form-group">
+            <label>GST சதவீதம் (%)</label>
+            <input type="number" id="gst-rate" placeholder="எ.கா. 18" inputmode="decimal">
+        </div>
+        <button class="calc-btn" onclick="calcGST()">கணக்கிடு</button>
+        <div class="result" id="gst-result" style="display: none;"></div>
+    </div>
+
+    <div id="emi" class="calc-card">
+        <h2>EMI கால்குலேட்டர்</h2>
+        <div class="form-group">
+            <label>கடன் தொகை (₹)</label>
+            <input type="number" id="emi-amount" placeholder="எ.கா. 100000" inputmode="decimal">
+        </div>
+        <div class="form-group">
+            <label>வட்டி விகிதம் (வருடத்திற்கு %)</label>
+            <input type="number" id="emi-interest" placeholder="எ.கா. 8.5" inputmode="decimal">
+        </div>
+        <div class="form-group">
+            <label>கால அவகாசம் (மாதங்கள்)</label>
+            <input type="number" id="emi-months" placeholder="எ.கா. 12" inputmode="numeric">
+        </div>
+        <button class="calc-btn" onclick="calcEMI()">கணக்கிடு</button>
+        <div class="result" id="emi-result" style="display: none;"></div>
+    </div>
+
+    <div id="age" class="calc-card">
+        <h2>வயது கால்குலேட்டர்</h2>
+        <div class="form-group">
+            <label>பிறந்த தேதி</label>
+            <input type="date" id="dob">
+        </div>
+        <button class="calc-btn" onclick="calcAge()">கணக்கிடு</button>
+        <div class="result" id="age-result" style="display: none;"></div>
+    </div>
+
+    <div class="ad-banner">
+        விளம்பர இடம் (AdSense)
+    </div>
+</main>
+
+<script>
+    function showCalc(calcId, btn) {
+        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.calc-card').forEach(card => card.classList.remove('active'));
+        document.getElementById(calcId).classList.add('active');
+    }
+
+    function calcGST() {
+        const amount = parseFloat(document.getElementById('gst-amount').value);
+        const rate = parseFloat(document.getElementById('gst-rate').value);
+        const resDiv = document.getElementById('gst-result');
+        if (amount && rate) {
+            const gstAmount = amount * (rate / 100);
+            resDiv.innerHTML = `GST தொகை: ₹${gstAmount.toFixed(2)}<br>மொத்த தொகை: ₹${(amount + gstAmount).toFixed(2)}`;
+            resDiv.style.display = 'block';
+        }
+    }
+
+    function calcEMI() {
+        const p = parseFloat(document.getElementById('emi-amount').value);
+        const r = parseFloat(document.getElementById('emi-interest').value) / (12 * 100);
+        const n = parseFloat(document.getElementById('emi-months').value);
+        const resDiv = document.getElementById('emi-result');
+        if (p && r && n) {
+            const emi = (p * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+            resDiv.innerHTML = `மாத தவணை (EMI): ₹${emi.toFixed(2)}`;
+            resDiv.style.display = 'block';
+        }
+    }
+
+    function calcAge() {
+        const dobStr = document.getElementById('dob').value;
+        const resDiv = document.getElementById('age-result');
+        if (dobStr) {
+            const dob = new Date(dobStr);
+            const today = new Date();
+            let years = today.getFullYear() - dob.getFullYear();
+            let months = today.getMonth() - dob.getMonth();
+            if (months < 0 || (months === 0 && today.getDate() < dob.getDate())) {
+                years--;
+                months += 12;
+            }
+            resDiv.innerHTML = `உங்கள் வயது: ${years} ஆண்டுகள், ${months} மாதங்கள்`;
+            resDiv.style.display = 'block';
+        }
+    }
+</script>
+
+</body>
+</html>
